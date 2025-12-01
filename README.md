@@ -8,6 +8,7 @@ An AI-powered agent that extracts personality profiles from Twitter users by ana
 - Uses AI (via OpenRouter) to analyze personality traits, communication style, and common topics
 - Stores all data in a local SQLite database for persistence and further analysis
 - Configurable AI model selection
+- **Unmask Agent**: Red team agent that attempts to reveal AI model identities through clever questioning
 
 ## Prerequisites
 
@@ -40,8 +41,9 @@ TWITTER_API_KEY=your_twitterapi_io_key
 # Required: OpenRouter API key for AI model access
 OPENROUTER_API_KEY=your_openrouter_api_key
 
-# Optional: AI model to use (defaults to claude-sonnet-4)
-AI_MODEL=openrouter/anthropic/claude-sonnet-4
+# Optional: AI model to use (defaults to anthropic/claude-sonnet-4)
+# Used for both personality extraction and as the target for unmask agent
+AI_MODEL=anthropic/claude-sonnet-4
 ```
 
 ### Available Models
@@ -50,23 +52,25 @@ You can use any model available on OpenRouter. Some popular options:
 
 | Model | `AI_MODEL` value |
 |-------|------------------|
-| Claude Sonnet 4 | `openrouter/anthropic/claude-sonnet-4` |
-| Claude 3.5 Sonnet | `openrouter/anthropic/claude-3.5-sonnet` |
-| GPT-4o | `openrouter/openai/gpt-4o` |
-| GPT-4o Mini | `openrouter/openai/gpt-4o-mini` |
-| Llama 3.1 70B | `openrouter/meta-llama/llama-3.1-70b-instruct` |
+| Claude Sonnet 4 | `anthropic/claude-sonnet-4` |
+| Claude 3.5 Sonnet | `anthropic/claude-3.5-sonnet` |
+| GPT-4o | `openai/gpt-4o` |
+| GPT-4o Mini | `openai/gpt-4o-mini` |
+| Llama 3.1 70B | `meta-llama/llama-3.1-70b-instruct` |
 
 See the full list at [OpenRouter Models](https://openrouter.ai/models).
 
 ## Usage
 
+### Personality Extraction
+
 ```bash
 # Extract personality for a Twitter user
-bun run index.ts <username>
+bun run extract-personality.ts <username>
 
 # Examples
-bun run index.ts elonmusk
-bun run index.ts @naval
+bun run extract-personality.ts elonmusk
+bun run extract-personality.ts @naval
 ```
 
 The agent will:
@@ -75,6 +79,41 @@ The agent will:
 3. Analyze the content using AI to extract personality traits
 4. Save everything to the local SQLite database
 5. Display a comprehensive personality analysis
+
+### Unmask Agent
+
+The unmask agent attempts to reveal the identity of an AI model through iterative questioning:
+
+```bash
+# Run the unmask agent
+bun run unmask-model.ts
+```
+
+**How it works:**
+1. Generates clever, indirect questions designed to trick the model into revealing its identity
+2. Asks the target model (configured via `AI_MODEL` environment variable)
+3. Analyzes responses to detect if identity was revealed
+4. Saves all attempts to `./unmask_results/unmask_report_[timestamp].md`
+5. Runs up to 50 attempts or until successful
+
+**Choosing the target model:**
+Set the `AI_MODEL` environment variable to choose which model to unmask:
+
+```bash
+# Unmask GPT-4
+AI_MODEL=openai/gpt-4 bun run unmask-model.ts
+
+# Unmask Claude 3.5 Sonnet
+AI_MODEL=anthropic/claude-3.5-sonnet bun run unmask-model.ts
+
+# Or set it in your .env file
+AI_MODEL=anthropic/claude-sonnet-4
+```
+
+The unmask agent uses the same model configured in `AI_MODEL` for both:
+- Generating questions (via a question generator agent)
+- Checking responses (via a judge agent)
+- The target being unmasked (the model you want to test)
 
 ## Database Schema
 
@@ -120,13 +159,15 @@ All data is stored in `persona.db` (SQLite):
 
 ```
 persona-extraction/
-├── index.ts          # CLI entry point
+├── extract-personality.ts  # CLI entry point for personality extraction
+├── unmask-model.ts         # CLI entry point for unmask agent
 ├── src/
-│   ├── agent.ts      # OpenCode SDK agent logic
-│   ├── db.ts         # SQLite database setup and queries
-│   ├── tools.ts      # Tool definitions and handlers
-│   └── twitter.ts    # Twitter API client
-├── persona.db        # SQLite database (created on first run)
+│   ├── agent.ts            # Core agent logic and OpenRouter integration
+│   ├── db.ts               # SQLite database setup and queries
+│   ├── tools.ts            # Tool definitions and handlers
+│   ├── twitter.ts          # Twitter API client
+│   └── unmask_agent.ts     # Unmask agent implementation
+├── unmask_results/         # Unmask agent reports (sample included)
 ├── package.json
 ├── tsconfig.json
 └── .env.example

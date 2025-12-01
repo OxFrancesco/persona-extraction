@@ -38,4 +38,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Generated personas
 personas/
-unmask_results/
+
+# IDE-specific
+.cursor/
