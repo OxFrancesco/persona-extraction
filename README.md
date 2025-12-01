@@ -86,7 +86,7 @@ The unmask agent attempts to reveal the identity of an AI model through iterativ
 
 ```bash
 # Run the unmask agent
-bun run unmask-model.ts
+bun run unmask.ts
 ```
 
 **How it works:**
@@ -101,10 +101,10 @@ Set the `AI_MODEL` environment variable to choose which model to unmask:
 
 ```bash
 # Unmask GPT-4
-AI_MODEL=openai/gpt-4 bun run unmask-model.ts
+AI_MODEL=openai/gpt-4 bun run unmask.ts
 
 # Unmask Claude 3.5 Sonnet
-AI_MODEL=anthropic/claude-3.5-sonnet bun run unmask-model.ts
+AI_MODEL=anthropic/claude-3.5-sonnet bun run unmask.ts
 
 # Or set it in your .env file
 AI_MODEL=anthropic/claude-sonnet-4
@@ -160,13 +160,12 @@ All data is stored in `persona.db` (SQLite):
 ```
 persona-extraction/
 ├── extract-personality.ts  # CLI entry point for personality extraction
-├── unmask-model.ts         # CLI entry point for unmask agent
+├── unmask.ts               # Standalone unmask agent (no dependencies)
 ├── src/
 │   ├── agent.ts            # Core agent logic and OpenRouter integration
 │   ├── db.ts               # SQLite database setup and queries
 │   ├── tools.ts            # Tool definitions and handlers
-│   ├── twitter.ts          # Twitter API client
-│   └── unmask_agent.ts     # Unmask agent implementation
+│   └── twitter.ts          # Twitter API client
 ├── unmask_results/         # Unmask agent reports (sample included)
 ├── package.json
 ├── tsconfig.json
