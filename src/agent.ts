@@ -23,11 +23,11 @@ function log(category: string, message: string, data?: unknown) {
   }
 }
 
-function getModel(): string {
+export function getModel(): string {
   return process.env.AI_MODEL || "anthropic/claude-sonnet-4";
 }
 
-function getOpenRouterKey(): string {
+export function getOpenRouterKey(): string {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) {
     throw new Error("OPENROUTER_API_KEY environment variable is not set");
@@ -35,7 +35,7 @@ function getOpenRouterKey(): string {
   return key;
 }
 
-async function callOpenRouter(messages: Array<{ role: string; content: string }>): Promise<string> {
+export async function callOpenRouter(messages: Array<{ role: string; content: string }>): Promise<string> {
   const model = getModel();
   
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {

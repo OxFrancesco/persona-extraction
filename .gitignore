@@ -36,5 +36,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # SQLite database
 *.db
 
-# Generated personas (optional - uncomment to track)
-# personas/
+# Generated personas
+personas/
+unmask_results/
